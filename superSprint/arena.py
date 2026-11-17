@@ -1,25 +1,41 @@
 import lib.g2d as g2d
 import lib.polar as polar
 
-CHECKPOINT = [
-    (216.0, 64.0), (375.0, 65.0), (441.0, 160.0), (437.0, 266.0), 
-    (412.0, 316.0), (341.0, 339.0), (260.0, 224.0), (170.0, 222.0),
-      (149.0, 332.0), (85.0, 313.0), (73.0, 231.0), (66.0, 128.0), 
-      (97.0, 66.0)
-    ]
+
 
 class Arena():
-    def __init__(self):
+    def __init__(self, n=0):
         self.MAP_W, self.MAP_H = 512, 480
         self.BAR = 64                  # altezza della striscia nera in alto
         self.VIEW_H = self.MAP_H - self.BAR      # 416
         self.SCALE = 2.5
+
+        # per capire in quale mappa siamo
+        row, col = divmod(n, 4)
+        self.ox = col * (self.MAP_W)
+        self.oy = row * (self.MAP_H)
+
         self.BG = g2d.load_image("super-sprint-bg.png")
         self.bg_surf = g2d._loaded[self.BG]          # la Surface di pygame caricata da g2d
-        self.checkPoint = CHECKPOINT
-        self.i_checkPoint = 0
+        self.checkPoint = None
+        self.i_checkPoint = 1
+
+        self.giri_totali = 0
+        self.current_map = n
+        
+        self.set_up()
+
+    def set_up(self):
+        with open("config.txt", "r") as file:
+            line = file.readlines()[self.current_map]
+            l = [
+                tuple(map(float, t.strip("\n ()").split(",")))
+                for t in line.split("),")
+            ]  
+            self.checkPoint = l
+
     def draw_map(self):
-        g2d.draw_image("super-sprint-bg.png", (0, 0), (0, self.BAR), (self.MAP_W, self.VIEW_H))
+        g2d.draw_image("super-sprint-bg.png", (0, 0), (self.ox, self.oy+self.BAR), (self.MAP_W, self.VIEW_H))
 
     # funzione per le collizione 
     def is_road(self,x, y):
@@ -27,10 +43,8 @@ class Arena():
         x, y = int(x), int(y)
         if not (0 <= x < self.MAP_W and 0 <= y < self.VIEW_H):
             return False
-        r, g, b = self.bg_surf.get_at((x, y + self.BAR))[:3]   # + BAR: salto la striscia nera
+        r, g, b = self.bg_surf.get_at((x+self.ox, y + self.oy + self.BAR))[:3]   # + BAR: salto la striscia nera
         return r == g == b and 80 <= r <= 200  
-
-    # funzione per vedere se le macchine hanno preso il checkpoint
 
     def draw_checkPoint(self): 
         g2d.set_color((255,0,0))
@@ -43,5 +57,9 @@ class Arena():
         checkpoint = self.checkPoint[self.i_checkPoint]
 
         if polar.dist(point, checkpoint) < 20:
+            if self.i_checkPoint == 0:
+                self.giri_totali += 1
             self.i_checkPoint = (self.i_checkPoint + 1) % len(self.checkPoint)
-            print("Checkpoint preso!")
+            #print("Checkpoint preso!")
+
+    

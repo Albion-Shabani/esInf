@@ -3,22 +3,18 @@ import lib.polar as polar
 def clamp(v, vmin, vmax):
     return min(max(v, vmin), vmax)
 
-WAYPOINTS = [
-    (216.0, 64.0), (375.0, 65.0), (441.0, 160.0), (437.0, 266.0), 
-    (412.0, 316.0), (341.0, 339.0), (260.0, 224.0), (170.0, 222.0),
-      (149.0, 332.0), (85.0, 313.0), (73.0, 231.0), (66.0, 128.0), 
-      (97.0, 66.0)
-    ]
 
 class Opponent:
-    def __init__(self):
-        self._wps = WAYPOINTS
-        self._i = 1                       # prossimo waypoint da raggiungere
-        self._x, self._y = WAYPOINTS[0]   # parte dal primo punto (centro)
+    def __init__(self, waypoints):
+        self._wps = waypoints
+        self._i = 1                      # prossimo waypoint da raggiungere
+        self._x, self._y = waypoints[0]   # parte dal primo punto (centro)
         self._speed = 0
         self._angle = 0
         self._rot = 90 / 8         # gradi per passo
         self._max_speed = 6
+
+        self.giri_totali = 0
 
     def move(self):
         target = self._wps[self._i]
@@ -27,6 +23,9 @@ class Opponent:
         if polar.dist(pos,target) < 15:
             self._i = (self._i + 1) % len(self._wps)
             target = self._wps[self._i]
+
+            if self._i == 1:
+                self.giri_totali += 1
 
         _, want = polar.to_polar(polar.vector(pos, target))             #angolo per andare al target
         diff = polar.coterminal(want - self._angle * self._rot)

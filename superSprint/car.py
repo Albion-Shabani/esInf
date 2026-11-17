@@ -35,8 +35,9 @@ class Car:
     def pos(self):
         return self._x, self._y
 
-    def newPos(self,point):
-        print(point)
+    def newPos(self,point):        #la macchina e andata fuori pista e vera messe nell'ultimo checkpoint preso
+        #print(point)
+        self._speed = 0
         self._x, self._y = point
 
     def sprite(self):
