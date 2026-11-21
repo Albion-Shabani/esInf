@@ -32,6 +32,10 @@ def tick():
     ox,oy,ow,oh = oppenet1.sprite()
     g2d.draw_image("super-sprint.png", oppenet1.pos(), (ox, oy), (ow, oh))
 
+    _arena.draw_tunnels(_arena.i_checkPoint)   # tunnel attivo per il giocatore
+    _arena.draw_tunnels(oppenet1._i)           # tunnel attivo per l'avversario 
+
+
     if not finished:
         _arena.check_checkPoint(car1.pos())
         if not _arena.is_road(x,y):

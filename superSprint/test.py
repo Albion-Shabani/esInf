@@ -3,7 +3,7 @@ l = []
 
 def tick():
     global l
-    g2d.draw_image("./image/super-sprint-bg.png", (0, 0), (0, 64), (512,416))
+    g2d.draw_image("./image/super-sprint-bg.png", (0, 0), (512*0, 416+64*2), (512,416))
     if g2d.mouse_clicked():
         l.append(g2d.mouse_pos())
         print(l)
