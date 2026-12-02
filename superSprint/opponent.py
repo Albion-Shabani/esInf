@@ -1,21 +1,20 @@
 import lib.polar as polar
+from actor import Actor
 
-def clamp(v, vmin, vmax):
-    return min(max(v, vmin), vmax)
+MAX_SPEED = 3
 
-
-class Opponent:
+class Opponent(Actor):
     def __init__(self, waypoints):
+        super().__init__()
         self._wps = waypoints
         self._i = 1                      # prossimo waypoint da raggiungere
         self._x, self._y = waypoints[0]   # parte dal primo punto (centro)
-        self._speed = 0
-        self._angle = 0
-        self._rot = 90 / 8         # gradi per passo
-        self._max_speed = 6
-
+        self._max_speed = MAX_SPEED
         self.giri_totali = 0
 
+    def get_i(self):
+        return self._i
+    
     def move(self):
         target = self._wps[self._i]
         pos = (self._x, self._y)
@@ -40,18 +39,6 @@ class Opponent:
         else:
             self._speed -= 0.4
 
-        self._speed = clamp(self._speed, 0, self._max_speed)
+        self._speed = self.clamp(self._speed, 0, self._max_speed)
         self._x, self._y = polar.move_around(pos, self._speed,self._angle * self._rot)
             
-    def pos(self):
-        return self._x, self._y
-    
-    def sprite(self):
-        sprite_y, sprite_x = divmod(-self._angle % 32, 8)
-        sprite_y += 4           # macchina rossa
-        return (sprite_x * 16, sprite_y * 16, 16, 16)
-
-import lib.g2d as g2d
-import arena
-
-

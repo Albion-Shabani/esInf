@@ -1,15 +1,13 @@
-from lib.polar import move_around
+import lib.polar as polar 
+from actor import Actor
 
-def clamp(v, vmin, vmax):
-    return min(max(v, vmin), vmax)
+MAX_SPEED = 6
 
-class Car:
+class Car(Actor):
     def __init__(self, pos):
+        super().__init__()
         self._x, self._y = pos
-        self._speed = 0
-        self._angle = 0            # in passi di rotazione (0..31)
-        self._rot = 90 / 8         # gradi per passo
-        self._max_speed = 8
+        self._max_speed = MAX_SPEED
 
     def move(self, keys):
         if "ArrowRight" in keys and "ArrowLeft" not in keys:
@@ -28,20 +26,14 @@ class Car:
         else:
             self._speed -= 0.15     # attrito
 
-        self._speed = clamp(self._speed, 0, self._max_speed)
+        self._speed = self.clamp(self._speed, 0, self._max_speed)
 
-        self._x, self._y = move_around((self._x, self._y),self._speed,self._angle * self._rot)
+        self._x, self._y = polar.move_around((self._x, self._y),self._speed,self._angle * self._rot)
 
-    def pos(self):
-        return self._x, self._y
-
-    def newPos(self,point):        #la macchina e andata fuori pista e vera messe nell'ultimo checkpoint preso
-        #print(point)
+    def respawn(self,point,target):        #la macchina e andata fuori pista e vera messe nell'ultimo checkpoint preso
         self._speed = 0
-        self._x, self._y = point
 
-    def sprite(self):
-        sprite_y, sprite_x = divmod(-self._angle % 32, 8)
-        #sprite_x += 8
-        #sprite_y += 4
-        return (sprite_x * 16, sprite_y * 16, 16, 16)
+        _, want = polar.to_polar(polar.vector(point, target))
+
+        self._x, self._y = point
+        self._angle = round(want / self._rot) % 32

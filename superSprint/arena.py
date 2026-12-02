@@ -1,6 +1,13 @@
 import lib.g2d as g2d
 import lib.polar as polar
 
+TOTAL_MAP = 7
+
+TUNNELS = {
+    (4, 13): (272, 234, 358, 290),
+    (4, 14): (144, 234, 228, 291),
+    (6, 2): (357, 90, 419, 181),
+}
 
 class Arena():
     def __init__(self, n=0):
@@ -14,7 +21,7 @@ class Arena():
         self.ox = col * (self.MAP_W)
         self.oy = row * (self.MAP_H)
 
-        self.BG = g2d.load_image("super-sprint-bg.png")
+        self.BG = g2d.load_image("./image/super-sprint-bg.png")
         self.bg_surf = g2d._loaded[self.BG]          # la Surface di pygame caricata da g2d
         self.checkPoint = None
         self.i_checkPoint = 1
@@ -34,10 +41,11 @@ class Arena():
             self.checkPoint = l
 
     def draw_map(self):
-        g2d.draw_image("super-sprint-bg.png", (0, 0), (self.ox, self.oy+self.BAR), (self.MAP_W, self.VIEW_H))
+        g2d.draw_image("./image/super-sprint-bg.png", (0, 0), (self.ox, self.oy+self.BAR), (self.MAP_W, self.VIEW_H))
 
     # funzione per le collizione 
-    def is_road(self,x, y):
+    def is_road(self,point):
+        x,y = point
         if self.in_tunnel(x, y):
             return True
         # True se il pixel (x, y) del canvas è asfalto
@@ -54,6 +62,9 @@ class Arena():
     def get_checkPoint(self, next=0):
         return self.checkPoint[(self.i_checkPoint + next - 1) % len(self.checkPoint)]
 
+    def get_i_checkPoint(self):
+        return self.i_checkPoint
+
     def check_checkPoint(self, point):
         checkpoint = self.checkPoint[self.i_checkPoint]
 
@@ -64,15 +75,7 @@ class Arena():
             #print("Checkpoint preso!")
 
     def tunnel(self, idx):
-        cp = self.checkPoint[idx]
-
-        if self.current_map == 4 and cp == (249.0, 260.0):
-            return (272, 234, 358, 290)
-        if self.current_map == 4 and cp == (117.0, 258.0):
-            return (144, 234, 228, 291)
-        if self.current_map == 6 and cp == (386.0, 206.0):
-            return (357, 90, 419, 181)
-        return False
+        return TUNNELS.get((self.current_map, idx))
 
     def in_tunnel(self, x, y):
         t = self.tunnel(self.i_checkPoint)
@@ -83,4 +86,4 @@ class Arena():
     def draw_tunnels(self, idx):
         t = self.tunnel(idx)
         if t:
-            g2d.draw_image("super-sprint-bg.png", (t[0], t[1]),(self.ox + t[0], self.oy + self.BAR + t[1]),(t[2] - t[0], t[3] - t[1]))
+            g2d.draw_image("./image/super-sprint-bg.png", (t[0], t[1]),(self.ox + t[0], self.oy + self.BAR + t[1]),(t[2] - t[0], t[3] - t[1]))
